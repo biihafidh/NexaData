@@ -1,0 +1,32 @@
+const $ = (id) => document.getElementById(id);
+let demoBalance = 10000;
+let sessionPnl = 0;
+let tradeCount = 0;
+let botRunning = false;
+let activity = [];
+let toastTimer;
+
+function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3000)}
+function money(value){return "$"+Number(value).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function updateStats(){$("balanceValue").textContent=money(demoBalance);$("pnlValue").textContent=(sessionPnl>=0?"+":"")+money(sessionPnl);$("pnlValue").style.color=sessionPnl>=0?"#38d9a5":"#ff7185";$("tradeCount").textContent=tradeCount;$("botStatus").textContent=botRunning?"Running (demo)":"Paused";$("riskSummary").textContent="Low · 1% stake"}
+function addActivity(direction,stake,result){const item={direction,stake,result,time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};activity.unshift(item);activity=activity.slice(0,5);$("activityList").innerHTML=activity.map(x=>'<div class="activity-row"><div><strong>'+x.direction+' · '+money(x.stake)+'</strong><small>Demo contract · '+x.time+'</small></div><span class="activity-result '+(x.result>=0?"win":"loss")+'">'+(x.result>=0?"+":"")+money(x.result)+'</span></div>').join("")}
+function placeDemoTrade(direction){const stake=Number($("tradeAmount").value);if(!Number.isFinite(stake)||stake<.35||stake>1000){toast("Enter a demo stake between $0.35 and $1,000.");return}if(stake>demoBalance){toast("Your demo balance is too low for this stake.");return}const duration=Number($("tradeDuration").value);const win=Math.random()>.48;const payout=stake*(duration===5?.72:duration===10?.78:duration===20?.82:.85);const result=win?payout:-stake;demoBalance+=result;sessionPnl+=result;tradeCount++;addActivity(direction,stake,result);updateStats();toast("Demo trade simulated. No order was sent to Deriv.")}
+function drawChart(){const canvas=$("priceChart");if(!canvas)return;const rect=canvas.getBoundingClientRect();const dpr=window.devicePixelRatio||1;canvas.width=Math.max(1,rect.width*dpr);canvas.height=Math.max(1,rect.height*dpr);const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);const w=rect.width,h=rect.height;ctx.clearRect(0,0,w,h);const points=[];let y=h*.54;for(let i=0;i<90;i++){y+=(Math.random()-.49)*12;y=Math.max(12,Math.min(h-12,y));points.push([i*w/89,y])}ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.strokeStyle="#36d7c1";ctx.lineWidth=1.8;ctx.stroke();const last=points[points.length-1];const gradient=ctx.createLinearGradient(0,0,0,h);gradient.addColorStop(0,"rgba(41,211,189,.20)");gradient.addColorStop(1,"rgba(41,211,189,0)");ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fillStyle=gradient;ctx.fill();ctx.beginPath();ctx.arc(last[0],last[1],3.5,0,Math.PI*2);ctx.fillStyle="#67edda";ctx.fill();ctx.font="9px DM Sans";ctx.fillStyle="#6c8496";$("chartUpdated").textContent="Illustrative chart · "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
+function changeMarket(value){$("chartMarketName").textContent=value;const base={"Volatility 75 Index":"32,845.62","Volatility 50 Index":"18,204.18","Volatility 25 Index":"9,814.76","Boom 1000 Index":"7,421.33","Crash 1000 Index":"6,908.54"};const price=Number(base[value].replaceAll(",",""));const varied=price*(1+(Math.random()-.5)*.002);$("marketPrice").textContent=varied.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});$("marketChange").textContent=(Math.random()>.5?"+":"-")+(Math.random()*.8).toFixed(2)+"% today";$("marketChange").className="price-change "+($("marketChange").textContent.startsWith("+")?"positive":"");drawChart()}
+function openConnect(){ $("connectModal").showModal() }
+function switchView(view){const labels={overview:"Overview",markets:"Markets",bots:"Trading bots",strategies:"Strategies",history:"Trade history",connection:"Deriv connection",risk:"Risk controls",settings:"Settings"};const title=labels[view]||"Overview";$("pageName").textContent=title;$("headingTitle").textContent=title==="Overview"?"Good to see you.":title;$("headingSubtitle").textContent=({markets:"Explore available synthetic indices in a simulated environment.",bots:"Review and control your demo automation strategies.",strategies:"Build and test trading ideas without risking real funds.",history:"Review your simulated trading activity.",connection:"Manage the secure connection process for your Deriv account.",risk:"Set practical limits before you consider live trading.",settings:"Personal workspace preferences."})[view]||"Your trading workspace at a glance. Practice first, manage risk always.";document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("sidebar").classList.remove("open");if(view!=="overview")toast(title+" section selected. Additional controls will be added in the next build phase.");}
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));
+document.querySelectorAll("[data-view-link]").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.viewLink)));
+$("buyUp").addEventListener("click",()=>placeDemoTrade("RISE"));
+$("buyDown").addEventListener("click",()=>placeDemoTrade("FALL"));
+$("marketSelect").addEventListener("change",e=>changeMarket(e.target.value));
+$("tradeMarket").addEventListener("change",e=>{$("marketSelect").value=e.target.value;changeMarket(e.target.value)});
+$("connectTop").addEventListener("click",openConnect);
+$("modalClose").addEventListener("click",()=>$("connectModal").close());
+$("modalOkay").addEventListener("click",()=>$("connectModal").close());
+$("noticeDismiss").addEventListener("click",()=>$("noticeDismiss").parentElement.remove());
+$("mobileMenu").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+$("botToggle").addEventListener("click",()=>{botRunning=!botRunning;$("botToggle").classList.toggle("on",botRunning);$("botToggle").setAttribute("aria-pressed",String(botRunning));$("botToggle").querySelector("b").textContent=botRunning?"Pause demo":"Start demo";updateStats();toast(botRunning?"Demo strategy started. It does not place real trades.":"Demo strategy paused.")});
+$("todayLabel").textContent=new Date().toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});
+$("year").textContent=new Date().getFullYear();
+updateStats();drawChart();window.addEventListener("resize",drawChart);
