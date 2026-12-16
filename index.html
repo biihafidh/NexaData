@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090e17">
+  <meta name="description" content="NexaData — a personal Deriv trading workspace with demo trading, strategy controls and risk monitoring.">
+  <title>NexaData | Deriv Trading Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="NexaData home">
+        <span class="brand-mark">N</span><span>Nexa<span class="brand-light">Data</span></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span> Overview</button>
+        <button class="nav-item" data-view="markets"><span class="nav-icon">⌁</span> Markets</button>
+        <button class="nav-item" data-view="bots"><span class="nav-icon">◈</span> Trading bots</button>
+        <button class="nav-item" data-view="strategies"><span class="nav-icon">⌘</span> Strategies</button>
+        <button class="nav-item" data-view="history"><span class="nav-icon">◷</span> Trade history</button>
+      </nav>
+      <div class="side-label side-label-lower">ACCOUNT</div>
+      <nav class="nav-list">
+        <button class="nav-item" data-view="connection"><span class="nav-icon">◎</span> Deriv connection</button>
+        <button class="nav-item" data-view="risk"><span class="nav-icon">⬡</span> Risk controls</button>
+        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> Settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <div class="help-icon">?</div>
+          <strong>New to automated trading?</strong>
+          <p>Test your strategy in demo mode before considering real funds.</p>
+          <button class="text-button" data-view-link="strategies">Explore strategies <span>→</span></button>
+        </div>
+        <div class="profile-row">
+          <div class="avatar">ND</div>
+          <div><strong>Personal workspace</strong><small>Private account</small></div>
+          <span class="profile-dots">•••</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong id="pageName">Overview</strong></div>
+        <div class="top-actions">
+          <span class="market-status"><i></i> Demo environment</span>
+          <button class="connect-button" id="connectTop">Connect Deriv <span>↗</span></button>
+        </div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow">PERSONAL TRADING TERMINAL</div>
+            <h1 id="headingTitle">Good to see you.</h1>
+            <p id="headingSubtitle">Your trading workspace at a glance. Practice first, manage risk always.</p>
+          </div>
+          <div class="date-chip"><span>◷</span> <span id="todayLabel">Today</span></div>
+        </section>
+
+        <section class="notice-banner">
+          <div class="notice-symbol">i</div>
+          <div><strong>Demo mode is active</strong><p>All balances, prices, chart movements and trades shown here are simulated. No real Deriv account is connected and no real orders are being placed.</p></div>
+          <button id="noticeDismiss" aria-label="Dismiss notice">×</button>
+        </section>
+
+        <section class="stats-grid" aria-label="Account summary">
+          <article class="stat-card balance-card">
+            <div class="stat-top"><span>Demo balance</span><span class="stat-icon">◉</span></div>
+            <div class="stat-value" id="balanceValue">$10,000.00</div>
+            <div class="stat-foot"><span class="neutral-pill">PRACTICE ACCOUNT</span><span class="muted">Virtual funds</span></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Today's P/L</span><span class="stat-icon green">↗</span></div>
+            <div class="stat-value" id="pnlValue">$0.00</div>
+            <div class="stat-foot"><span class="muted">Demo results only</span></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Demo trades</span><span class="stat-icon blue">⌁</span></div>
+            <div class="stat-value" id="tradeCount">0</div>
+            <div class="stat-foot"><span class="muted">This session</span></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Bot status</span><span class="stat-icon purple">◈</span></div>
+            <div class="stat-value status-value"><span class="status-dot"></span><span id="botStatus">Paused</span></div>
+            <div class="stat-foot"><span class="muted">No strategy running</span></div>
+          </article>
+        </section>
+
+        <section class="content-grid">
+          <article class="panel chart-panel">
+            <div class="panel-header chart-header">
+              <div><div class="panel-kicker">MARKET SNAPSHOT <span class="live-tag">SIMULATED</span></div><h2 id="chartMarketName">Volatility 75 Index</h2></div>
+              <div class="chart-controls">
+                <select id="marketSelect" aria-label="Select market">
+                  <option value="Volatility 75 Index">Volatility 75 Index</option>
+                  <option value="Volatility 50 Index">Volatility 50 Index</option>
+                  <option value="Volatility 25 Index">Volatility 25 Index</option>
+                  <option value="Boom 1000 Index">Boom 1000 Index</option>
+                  <option value="Crash 1000 Index">Crash 1000 Index</option>
+                </select>
+                <select id="timeframeSelect" aria-label="Chart timeframe"><option>1m</option><option>5m</option><option>15m</option><option>1h</option></select>
+              </div>
+            </div>
+            <div class="chart-meta"><span class="price-number" id="marketPrice">32,845.62</span><span class="price-change positive" id="marketChange">+0.42% today</span></div>
+            <div class="chart-area"><div class="chart-y-labels"><span>32,900</span><span>32,850</span><span>32,800</span><span>32,750</span><span>32,700</span></div><canvas id="priceChart" aria-label="Illustrative simulated market chart"></canvas></div>
+            <div class="chart-footer"><span><i class="legend-dot"></i> Simulated price movement</span><span id="chartUpdated">Illustrative data</span></div>
+          </article>
+
+          <article class="panel trade-panel">
+            <div class="panel-header"><div><div class="panel-kicker">QUICK PRACTICE</div><h2>Demo trade</h2></div><span class="demo-lock">DEMO</span></div>
+            <label class="field-label" for="tradeMarket">Market</label>
+            <select class="field" id="tradeMarket"><option>Volatility 75 Index</option><option>Volatility 50 Index</option><option>Volatility 25 Index</option><option>Boom 1000 Index</option><option>Crash 1000 Index</option></select>
+            <label class="field-label" for="tradeAmount">Stake amount (USD)</label>
+            <div class="amount-wrap"><span>$</span><input id="tradeAmount" type="number" min="0.35" max="1000" step="0.01" value="10"></div>
+            <div class="trade-hint">Practice stake only. Minimum $0.35 · Maximum $1,000</div>
+            <label class="field-label" for="tradeDuration">Contract duration</label>
+            <select class="field" id="tradeDuration"><option value="5">5 ticks</option><option value="10">10 ticks</option><option value="20">20 ticks</option><option value="60">1 minute</option></select>
+            <div class="trade-actions"><button class="trade-button up-button" id="buyUp">↑ Rise</button><button class="trade-button down-button" id="buyDown">↓ Fall</button></div>
+            <p class="trade-disclaimer">Practice simulation only. Direction buttons do not send orders to Deriv.</p>
+          </article>
+        </section>
+
+        <section class="lower-grid">
+          <article class="panel bot-panel">
+            <div class="panel-header"><div><div class="panel-kicker">AUTOMATION</div><h2>Trading bots</h2></div><button class="outline-button" data-view-link="bots">Manage bots →</button></div>
+            <div class="bot-feature">
+              <div class="bot-art">◈</div><div class="bot-copy"><strong>Starter strategy</strong><p>Simple practice strategy with conservative stake sizing.</p><span class="bot-tag">NOT CONNECTED TO DERIV</span></div>
+              <button class="toggle-button" id="botToggle" aria-pressed="false"><span></span><b>Start demo</b></button>
+            </div>
+            <div class="bot-metrics"><div><small>Risk setting</small><strong id="riskSummary">Low · 1% stake</strong></div><div><small>Max consecutive losses</small><strong>3</strong></div><div><small>Execution</small><strong>Manual approval</strong></div></div>
+          </article>
+          <article class="panel activity-panel">
+            <div class="panel-header"><div><div class="panel-kicker">YOUR ACTIVITY</div><h2>Recent demo trades</h2></div><button class="text-button" data-view-link="history">View history →</button></div>
+            <div id="activityList" class="activity-list"><div class="empty-state"><span>◷</span><strong>No demo trades yet</strong><p>Your practice activity will appear here.</p></div></div>
+          </article>
+        </section>
+
+        <section class="risk-strip">
+          <div class="risk-shield">⬡</div><div><strong>Protect your capital</strong><p>Set a loss limit, use small stakes and never trade money you cannot afford to lose.</p></div><button class="outline-button" data-view-link="risk">Review risk controls →</button>
+        </section>
+        <footer class="footer"><span>© <span id="year"></span> NexaData</span><span>Independent personal workspace · Not affiliated with Deriv</span><span>Demo data only</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog class="modal" id="connectModal">
+    <div class="modal-top"><div class="modal-logo">N</div><button class="modal-close" id="modalClose" aria-label="Close">×</button></div>
+    <div class="eyebrow">ACCOUNT CONNECTION</div><h2>Connect your Deriv account</h2>
+    <p>NexaData is currently running in demo-only mode. A secure Deriv OAuth connection and an approved Deriv application ID must be configured before live account data or real trading can be enabled.</p>
+    <div class="modal-note"><strong>Security first</strong><span>Never paste your Deriv password or API token into this page. A future integration should use Deriv's official authorization flow and request only the permissions you need.</span></div>
+    <button class="primary-button full-button" id="modalOkay">Continue in demo mode</button>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
